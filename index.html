@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090C12" />
+  <title>From Batman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #090C12;
+      --surface: rgba(16, 20, 29, 0.82);
+      --surface-input: rgba(11, 14, 21, 0.9);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(125, 211, 252, 0.45);
+      --sky: #7DD3FC;
+      --blush: #F3B6C8;
+      --text-primary: #F4F6FA;
+      --text-secondary: #98A2B3;
+      --text-muted: #667085;
+      --error: #FB7185;
+      --success: #6EE7B7;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+    }
+
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-glow::before {
+      content: '';
+      position: absolute;
+      top: -120px;
+      left: -80px;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.14) 0%, transparent 70%);
+      filter: blur(24px);
+    }
+
+    .ambient-glow::after {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -90px;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(243, 182, 200, 0.13) 0%, transparent 70%);
+      filter: blur(26px);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sky);
+      margin-bottom: 14px;
+      user-select: none;
+      cursor: default;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--sky), var(--blush));
+      box-shadow: 0 0 8px rgba(125, 211, 252, 0.7);
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 31px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .req {
+      color: var(--blush);
+      margin-left: 3px;
+    }
+
+    .opt {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--surface-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.4;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="date"],
+    input[type="time"] {
+      min-height: 48px;
+      color-scheme: dark;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+      font-size: 14.5px;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.1);
+    }
+
+    .field.has-error input,
+    .field.has-error textarea {
+      border-color: rgba(251, 113, 133, 0.65);
+    }
+
+    .error-msg {
+      display: none;
+      font-size: 11.5px;
+      color: var(--error);
+    }
+
+    .field.has-error .error-msg {
+      display: block;
+    }
+
+    .submit-btn {
+      margin-top: 6px;
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--sky) 0%, var(--blush) 100%);
+      color: #090C12;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 28px rgba(125, 211, 252, 0.22);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.985);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .ticket-view {
+      display: none;
+      animation: fadeUp 0.4s ease forwards;
+    }
+
+    .ticket-view.active {
+      display: block;
+    }
+
+    .form-view.hidden {
+      display: none;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ticket-box {
+      background: rgba(11, 14, 21, 0.85);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      border-radius: 18px;
+      padding: 20px 18px;
+      position: relative;
+    }
+
+    .ticket-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--success);
+      background: rgba(110, 231, 183, 0.1);
+      border: 1px solid rgba(110, 231, 183, 0.22);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .ticket-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 27px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .ticket-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      margin: 14px 0;
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .summary-key {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .summary-val {
+      font-size: 14px;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .edit-btn {
+      margin-top: 18px;
+      width: 100%;
+      min-height: 46px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .admin-panel {
+      display: none;
+      margin-top: 16px;
+      background: rgba(14, 18, 27, 0.96);
+      border: 1px solid rgba(243, 182, 200, 0.28);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .admin-panel.visible {
+      display: block;
+    }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .admin-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--blush);
+    }
+
+    .admin-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .admin-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .admin-save {
+      margin-top: 10px;
+      width: 100%;
+      min-height: 42px;
+      border-radius: 11px;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background: rgba(125, 211, 252, 0.12);
+      color: var(--sky);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .admin-status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--success);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+
+  <main class="container">
+    <div class="card">
+      <div id="formView" class="form-view">
+        <header class="header">
+          <div id="secretTrigger" class="badge">
+            <span class="badge-dot"></span>
+            <span>From Batman</span>
+          </div>
+          <h1>Private Courier Delivery</h1>
+          <p class="subtitle">
+            A special parcel has been arranged for you. Please confirm the date, time, and drop-off location below.
+          </p>
+        </header>
+
+        <form id="deliveryForm" class="form-grid" novalidate>
+          <div class="row-2">
+            <div class="field" id="field-date">
+              <label for="deliveryDate">Date <span class="req">*</span></label>
+              <input type="date" id="deliveryDate" required />
+              <span class="error-msg">Select a date</span>
+            </div>
+
+            <div class="field" id="field-time">
+              <label for="deliveryTime">Time <span class="req">*</span></label>
+              <input type="time" id="deliveryTime" required />
+              <span class="error-msg">Select a time</span>
+            </div>
+          </div>
+
+          <div class="field" id="field-address">
+            <label for="deliveryAddress">Delivery Address <span class="req">*</span></label>
+            <textarea id="deliveryAddress" placeholder="District, street, building, entrance or landmark..." required></textarea>
+            <span class="error-msg">Please enter the delivery address</span>
+          </div>
+
+          <div class="field" id="field-map">
+            <label for="mapPin">Map Pin Link <span class="opt">Optional</span></label>
+            <input type="url" id="mapPin" placeholder="Paste Yandex, Google Maps or Telegram pin link" />
+          </div>
+
+          <div class="field" id="field-contact">
+            <label for="contactInfo">Phone or Telegram <span class="req">*</span></label>
+            <input type="text" id="contactInfo" placeholder="+998 90 123 45 67 or @username" required />
+            <span class="error-msg">Please enter a contact for the courier</span>
+          </div>
+
+          <div class="field" id="field-comment">
+            <label for="commentNote">Comment / Note <span class="req">*</span></label>
+            <textarea id="commentNote" placeholder="Any preferences, gate code, or a note for the courier..." required></textarea>
+            <span class="error-msg">Please write a short comment or note</span>
+          </div>
+
+          <button type="submit" id="submitBtn" class="submit-btn">
+            <span>Confirm Delivery Details</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <div id="ticketView" class="ticket-view">
+        <div class="ticket-box">
+          <div class="ticket-status">
+            <span>●</span>
+            <span>DISPATCH SCHEDULED</span>
+          </div>
+          <h2 class="ticket-title">Details Confirmed</h2>
+          <p class="ticket-sub">
+            Your courier instructions have been recorded. Everything will arrive right on schedule.
+          </p>
+
+          <hr class="divider" />
+
+          <div class="summary-list">
+            <div class="summary-item">
+              <span class="summary-key">Date & Time</span>
+              <span class="summary-val" id="sumDateTime">—</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-key">Address</span>
+              <span class="summary-val" id="sumAddress">—</span>
+            </div>
+            <div class="summary-item" id="sumMapWrap" style="display:none;">
+              <span class="summary-key">Map Link</span>
+              <span class="summary-val" id="sumMap">—</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-key">Contact</span>
+              <span class="summary-val" id="sumContact">—</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-key">Comment</span>
+              <span class="summary-val" id="sumComment">—</span>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <button type="button" id="editBtn" class="edit-btn">Update Details</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="adminPanel" class="admin-panel" aria-hidden="true">
+      <div class="admin-header">
+        <span class="admin-title">Admin — Telegram Alert Setup</span>
+        <button type="button" id="closeAdminBtn" class="admin-close" title="Close">&times;</button>
+      </div>
+      <p class="admin-note">
+        Hidden from visitors. Enter your Telegram Bot Token and Chat ID so every submission goes straight to your Telegram.
+      </p>
+      <div class="form-grid" style="gap: 10px;">
+        <div class="field">
+          <label for="tgToken">Bot Token</label>
+          <input type="text" id="tgToken" placeholder="123456789:AAF..." />
+        </div>
+        <div class="field">
+          <label for="tgChatId">Your Telegram Chat ID</label>
+          <input type="text" id="tgChatId" placeholder="987654321" />
+        </div>
+        <button type="button" id="saveAdminBtn" class="admin-save">Save Telegram Config</button>
+        <div id="adminStatus" class="admin-status"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_TG_BOT_TOKEN = "8887763413:AAGupoFMT68Zv1oBJ15xCIkFnPizo9mr9PQ";
+    const DEFAULT_TG_CHAT_ID = "1288136690";
+
+    const STORAGE_KEY = "dispatch774_submissions_v2";
+    const CONFIG_KEY = "dispatch774_tg_config";
+
+    const form = document.getElementById("deliveryForm");
+    const formView = document.getElementById("formView");
+    const ticketView = document.getElementById("ticketView");
+    const submitBtn = document.getElementById("submitBtn");
+    const editBtn = document.getElementById("editBtn");
+
+    const dateInput = document.getElementById("deliveryDate");
+    const timeInput = document.getElementById("deliveryTime");
+    const addressInput = document.getElementById("deliveryAddress");
+    const mapInput = document.getElementById("mapPin");
+    const contactInput = document.getElementById("contactInfo");
+    const commentInput = document.getElementById("commentNote");
+
+    const today = new Date().toISOString().split("T")[0];
+    dateInput.setAttribute("min", today);
+
+    const adminPanel = document.getElementById("adminPanel");
+    const secretTrigger = document.getElementById("secretTrigger");
+    const closeAdminBtn = document.getElementById("closeAdminBtn");
+    const saveAdminBtn = document.getElementById("saveAdminBtn");
+    const tgTokenInput = document.getElementById("tgToken");
+    const tgChatIdInput = document.getElementById("tgChatId");
+    const adminStatus = document.getElementById("adminStatus");
+
+    function loadTgConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}");
+        return {
+          token: saved.token || DEFAULT_TG_BOT_TOKEN,
+          chatId: saved.chatId || DEFAULT_TG_CHAT_ID
+        };
+      } catch {
+        return { token: DEFAULT_TG_BOT_TOKEN, chatId: DEFAULT_TG_CHAT_ID };
+      }
+    }
+
+    function openAdminPanel() {
+      const cfg = loadTgConfig();
+      tgTokenInput.value = cfg.token;
+      tgChatIdInput.value = cfg.chatId;
+      adminPanel.classList.add("visible");
+      adminPanel.setAttribute("aria-hidden", "false");
+    }
+
+    if (new URLSearchParams(window.location.search).get("admin") === "1") {
+      openAdminPanel();
+    }
+
+    let tapCount = 0;
+    let tapTimer = null;
+    secretTrigger.addEventListener("click", () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      if (tapCount >= 3) {
+        tapCount = 0;
+        openAdminPanel();
+      } else {
+        tapTimer = setTimeout(() => { tapCount = 0; }, 700);
+      }
+    });
+
+    closeAdminBtn.addEventListener("click", () => {
+      adminPanel.classList.remove("visible");
+      adminPanel.setAttribute("aria-hidden", "true");
+    });
+
+    saveAdminBtn.addEventListener("click", () => {
+      localStorage.setItem(CONFIG_KEY, JSON.stringify({
+        token: tgTokenInput.value.trim(),
+        chatId: tgChatIdInput.value.trim()
+      }));
+      adminStatus.textContent = "Saved! Ready to receive Telegram alerts.";
+      setTimeout(() => { adminStatus.textContent = ""; }, 3000);
+    });
+
+    function setFieldError(fieldId, hasError) {
+      const el = document.getElementById(fieldId);
+      if (!el) return;
+      el.classList.toggle("has-error", hasError);
+    }
+
+    [dateInput, timeInput, addressInput, contactInput, commentInput].forEach((input) => {
+      input.addEventListener("input", () => {
+        input.closest(".field").classList.remove("has-error");
+      });
+    });
+
+    async function sendTelegramNotification(data) {
+      const { token, chatId } = loadTgConfig();
+      if (!token || !chatId) return;
+
+      const text = [
+        "🌸 *NEW DISPATCH №774 RESPONSE*",
+        "",
+        `📅 *Date:* ${data.date}`,
+        `⏰ *Time:* ${data.time}`,
+        `📍 *Address:* ${data.address}`,
+        data.map ? `🗺 *Map Link:* ${data.map}` : null,
+        `📞 *Contact:* ${data.contact}`,
+        `💬 *Comment:* ${data.comment}`
+      ].filter(Boolean).join("\n");
+
+      try {
+        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: text,
+            parse_mode: "Markdown"
+          })
+        });
+      } catch (err) {
+        console.error("Telegram notification error:", err);
+      }
+    }
+
+    function showReceipt(data) {
+      document.getElementById("sumDateTime").textContent = `${data.date} at ${data.time}`;
+      document.getElementById("sumAddress").textContent = data.address;
+      document.getElementById("sumContact").textContent = data.contact;
+      document.getElementById("sumComment").textContent = data.comment;
+
+      const mapWrap = document.getElementById("sumMapWrap");
+      if (data.map) {
+        mapWrap.style.display = "flex";
+        document.getElementById("sumMap").textContent = data.map;
+      } else {
+        mapWrap.style.display = "none";
+      }
+
+      formView.classList.add("hidden");
+      ticketView.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        date: dateInput.value.trim(),
+        time: timeInput.value.trim(),
+        address: addressInput.value.trim(),
+        map: mapInput.value.trim(),
+        contact: contactInput.value.trim(),
+        comment: commentInput.value.trim(),
+        submittedAt: new Date().toISOString()
+      };
+
+      const errDate = !payload.date;
+      const errTime = !payload.time;
+      const errAddress = !payload.address;
+      const errContact = !payload.contact;
+      const errComment = !payload.comment;
+
+      setFieldError("field-date", errDate);
+      setFieldError("field-time", errTime);
+      setFieldError("field-address", errAddress);
+      setFieldError("field-contact", errContact);
+      setFieldError("field-comment", errComment);
+
+      if (errDate || errTime || errAddress || errContact || errComment) {
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.querySelector("span").textContent = "Confirming...";
+
+      try {
+        const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        existing.push(payload);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+      } catch {}
+
+      await sendTelegramNotification(payload);
+
+      submitBtn.disabled = false;
+      submitBtn.querySelector("span").textContent = "Confirm Delivery Details";
+      showReceipt(payload);
+    });
+
+    editBtn.addEventListener("click", () => {
+      ticketView.classList.remove("active");
+      formView.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
